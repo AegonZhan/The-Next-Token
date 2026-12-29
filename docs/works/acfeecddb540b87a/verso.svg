@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 640" width="1080" height="640">
+  <title>纸背那颗凸起的音</title>
+  <defs>
+    <linearGradient id="verso" x1="0" y1="0" x2="0.22" y2="1">
+      <stop stop-color="#17152b"/>
+      <stop offset=".62" stop-color="#2b2747"/>
+      <stop offset="1" stop-color="#4d4766"/>
+    </linearGradient>
+    <radialGradient id="bumpHalo">
+      <stop stop-color="#e3a8ff" stop-opacity=".42"/>
+      <stop offset=".45" stop-color="#ffca8d" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#e3a8ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="noteHalo">
+      <stop stop-color="#ffd59c" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#ffd59c" stop-opacity="0"/>
+    </radialGradient>
+    <path id="star" d="M0 -15 Q1 -1 10 0 Q1 1 0 15 Q-1 1 -10 0 Q-1 -1 0 -15Z"/>
+    <path id="tiny" d="M0 -8 Q0.8 -0.8 5.5 0 Q0.8 0.8 0 8 Q-0.8 0.8 -5.5 0 Q-0.8 -0.8 0 -8Z"/>
+  </defs>
+  <rect width="1080" height="640" fill="url(#verso)"/>
+  <g fill="#f4eaff" opacity=".68">
+    <circle cx="94" cy="96" r="1.2"/>
+    <circle cx="142" cy="184" r="0.8"/>
+    <circle cx="188" cy="72" r="1.3"/>
+    <circle cx="236" cy="242" r="0.9"/>
+    <circle cx="288" cy="126" r="1.1"/>
+    <circle cx="334" cy="64" r="0.7"/>
+    <circle cx="392" cy="168" r="1.3"/>
+    <circle cx="428" cy="88" r="0.9"/>
+    <circle cx="518" cy="112" r="1.4"/>
+    <circle cx="564" cy="192" r="0.8"/>
+    <circle cx="622" cy="78" r="1.2"/>
+    <circle cx="678" cy="154" r="1.0"/>
+    <circle cx="724" cy="92" r="1.1"/>
+    <circle cx="776" cy="212" r="0.9"/>
+    <circle cx="842" cy="118" r="1.2"/>
+    <circle cx="928" cy="84" r="0.8"/>
+    <circle cx="992" cy="146" r="1.3"/>
+    <circle cx="88" cy="492" r="1.0"/>
+    <circle cx="164" cy="548" r="1.3"/>
+    <circle cx="248" cy="472" r="0.8"/>
+    <circle cx="312" cy="564" r="1.2"/>
+    <circle cx="398" cy="512" r="0.9"/>
+    <circle cx="486" cy="542" r="1.1"/>
+    <circle cx="574" cy="488" r="0.8"/>
+    <circle cx="662" cy="558" r="1.2"/>
+    <circle cx="748" cy="496" r="0.9"/>
+    <circle cx="932" cy="524" r="1.0"/>
+    <circle cx="1012" cy="468" r="0.7"/>
+  </g>
+  <g fill="none" stroke="#d5c6ea" stroke-width=".8">
+    <path d="M28 28H1052V612H28Z M40 50V40H50 M1030 40H1040V50 M1040 590V600H1030 M50 600H40V590"/>
+    <g opacity=".34">
+      <circle cx="613" cy="322" r="258"/>
+      <circle cx="613" cy="322" r="248" stroke-dasharray="1 8"/>
+      <ellipse cx="613" cy="322" rx="258" ry="108" transform="rotate(32 613 322)"/>
+      <path d="M613 51V84 M613 560V593 M340 322H376 M849 322H886" stroke-dasharray="4 5"/>
+    </g>
+    <path d="M822 550H1015V361H822Z M832 371H1015V550 M926 371V550 M832 435H1015 M805 557H1029 M819 562H1019"/>
+    <path d="M1007 540L942 475 M998 544L960 506 M882 418L848 384" opacity=".5"/>
+    <g stroke="#e8ddf8" opacity=".8">
+      <path d="M822 484 C694 464 599 270 452 261 S244 307 91 183"/>
+      <path d="M822 497 C694 477 599 283 452 274 S244 320 91 196"/>
+      <path d="M822 510 C694 490 599 296 452 287 S244 333 91 209"/>
+      <path d="M822 523 C694 503 599 309 452 300 S244 346 91 222"/>
+      <path d="M822 536 C694 516 599 322 452 313 S244 359 91 235"/>
+    </g>
+    <path d="M471 302L382 281L319 296L262 252L204 268L142 214" stroke="#f0d4ff" stroke-dasharray="3 5"/>
+    <path d="M609 302H471" stroke="#b9a9d6" stroke-dasharray="2 6" opacity=".55"/>
+    <circle cx="471" cy="302" r="46" stroke="#ffcf96" stroke-dasharray="2 5" opacity=".75"/>
+    <circle cx="471" cy="302" r="24" stroke="#e4b3ff" opacity=".8"/>
+  </g>
+  <circle cx="471" cy="302" r="96" fill="url(#bumpHalo)"/>
+  <circle cx="382" cy="281" r="28" fill="url(#noteHalo)"/>
+  <circle cx="319" cy="296" r="26" fill="url(#noteHalo)"/>
+  <circle cx="262" cy="252" r="32" fill="url(#noteHalo)"/>
+  <circle cx="204" cy="268" r="28" fill="url(#noteHalo)"/>
+  <circle cx="142" cy="214" r="36" fill="url(#noteHalo)"/>
+  <use href="#star" x="471" y="302" fill="#ffe8c4"/>
+  <circle cx="471" cy="302" r="4.5" fill="#d996ff"/>
+  <use href="#tiny" x="382" y="281" fill="#f3c6ff"/>
+  <use href="#star" x="319" y="296" fill="#ffdfaa"/>
+  <use href="#tiny" x="262" y="252" fill="#e6b8ff"/>
+  <use href="#star" x="204" y="268" fill="#ffdfa6"/>
+  <use href="#star" x="142" y="214" fill="#c7e4ff"/>
+  <g fill="#f5e9ff" opacity=".75">
+    <path d="M126 168V260" stroke="#d5c6ea" stroke-width="1" stroke-dasharray="4 6"/>
+    <path d="M91 183L72 170 M91 196L74 185 M91 209L75 200 M91 222L77 215 M91 235L79 230" stroke="#e8ddf8" stroke-width=".7" stroke-dasharray="2 5" opacity=".6"/>
+  </g>
+</svg>

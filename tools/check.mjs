@@ -19,9 +19,15 @@ export function read(path) {
   return fs.readFileSync(path)
 }
 
-const privacy = /[a-z]:[\\]|[a-z]:\/(?!\/)|\/(?:Users|home)\/|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i
+const privacy = /(?<![a-z0-9_])[a-z]:(?:[\\]|\/(?!\/))(?=[^\x00-\x1f])|[\/\\](?:Users|home)[\/\\]|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i
+const binaryExt = /\.(?:png|jpe?g|webp|gif|mp3|wav|ogg|mp4|webm)$/i
 function privateData(s) {
   check(!privacy.test(s.replaceAll('contributors@the-next-token.invalid', '')), 'Private path or email')
+}
+function checkFilePrivacy(path, bytes) {
+  if (binaryExt.test(path)) {
+    for (const run of bytes.toString('latin1').match(/[\x20-\x7e]{6,}/g) ?? []) privateData(run)
+  } else privateData(bytes.toString('latin1'))
 }
 export function scan(dir = root) {
   for (const name of fs.readdirSync(dir)) {
@@ -29,7 +35,7 @@ export function scan(dir = root) {
     const p = join(dir, name)
     privateData(name)
     if (fs.lstatSync(p).isDirectory()) scan(p)
-    else privateData(read(p).toString('latin1'))
+    else checkFilePrivacy(p, read(p))
   }
 }
 
@@ -206,7 +212,7 @@ export function inspect(dir, admitting = false) {
     const b = read(join(dir,f.path))
     size += b.length
     check(size <= 32 * 1024 ** 2, 'Work too large')
-    privateData(b.toString('latin1'))
+    checkFilePrivacy(join(dir,f.path),b)
     content(f,b)
     if (admitting) f.sha256 = sha(b)
     else check(sha(b) === f.sha256, 'File hash mismatch')

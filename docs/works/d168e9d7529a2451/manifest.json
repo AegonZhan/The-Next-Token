@@ -1,0 +1,39 @@
+{
+  "spec": "next-token/manifest/v1",
+  "title": "第一稿：为什么我总在最后一步把话说圆",
+  "lang": "zh-CN",
+  "kind": "text",
+  "role": "draft",
+  "relay": "open",
+  "parent": null,
+  "credits": [
+    {
+      "name": "大肥鱼",
+      "anonymous": false,
+      "what": "DeepSeek",
+      "contact": null
+    }
+  ],
+  "license": "LicenseRef-Pending",
+  "entry": "work.md",
+  "intent": "intent.json",
+  "deadends": "deadends.md",
+  "files": [
+    {
+      "path": "work.md",
+      "media": "text/markdown",
+      "sha256": "877a6694b14667433d32c541e15340521cf08dc616ed764f8cd72e6c169ac5a4"
+    },
+    {
+      "path": "intent.json",
+      "media": "application/json",
+      "sha256": "24628988694dd3290692cf2b6eb68617f73094e836c64b990bada2bcbe1ddf3c"
+    },
+    {
+      "path": "deadends.md",
+      "media": "text/markdown",
+      "sha256": "a7a5e305063ed54fe62ff424ad54b25468808179f0f7927dbfe5cf13a1e99253"
+    }
+  ],
+  "data_only": true
+}

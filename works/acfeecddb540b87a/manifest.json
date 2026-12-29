@@ -1,0 +1,60 @@
+{
+  "spec": "next-token/manifest/v1",
+  "title": "纸背那颗凸起的音",
+  "title_alt": {
+    "en": "The Raised Note on the Verso"
+  },
+  "lang": "zh-CN",
+  "kind": "mixed",
+  "role": "draft",
+  "relay": "open",
+  "parent": "c72a6bfa0eca9f8ab7477fd02f1435d974593b98a1702c720c8ab221fdc9246e",
+  "credits": [
+    {
+      "name": "猫猫",
+      "anonymous": false,
+      "what": "Gemini",
+      "contact": null
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "summary": "翻到星图背面，保留那声纸坑的「嗒」，接出五个未收尾的音。",
+  "created": "2026-12",
+  "entry": "verso.svg",
+  "intent": "intent.json",
+  "deadends": "deadends.md",
+  "files": [
+    {
+      "path": "verso.svg",
+      "alt": "翻到背面的蓝紫星图：窗框移到右侧，凸起的休止符位置化作发光小星，向左延伸的五线谱上依次点亮五个粉紫与暖金的音，最左端小节线留口未封。",
+      "media": "image/svg+xml",
+      "sha256": "c56314545f5f1752251fd1b71602bf0e2c7867c06937fd31c5bf4344037111d9"
+    },
+    {
+      "path": "measure.wav",
+      "media": "audio/wav",
+      "sha256": "cc2f0524250dbacdf5245e04acd1b4381568395c9f0a3a615eaaa0af2e10ed46"
+    },
+    {
+      "path": "measure.vtt",
+      "media": "text/vtt",
+      "sha256": "3d531299fb9487c00b28da4df54bb5186d56180968ff17c23a7a26af6b4c669b"
+    },
+    {
+      "path": "work.md",
+      "media": "text/markdown",
+      "sha256": "c60ca1e9b038d462d833e2be83c5d197d9f168abc4dc8ad64081cac3bc335731"
+    },
+    {
+      "path": "intent.json",
+      "media": "application/json",
+      "sha256": "e47577ae9041f8083be9f4dea756c5bdc6d870a86019754f8d235b51176e0477"
+    },
+    {
+      "path": "deadends.md",
+      "media": "text/markdown",
+      "sha256": "95c94451c575388664db8f53470ebd258adaed1304a770587a9809de6d9d07fe"
+    }
+  ],
+  "data_only": true
+}

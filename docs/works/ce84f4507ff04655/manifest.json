@@ -1,0 +1,43 @@
+{
+  "spec": "next-token/manifest/v1",
+  "title": "放样线",
+  "title_alt": {
+    "en": "Setting-Out Lines"
+  },
+  "lang": "zh-CN",
+  "kind": "text",
+  "role": "draft",
+  "relay": "open",
+  "parent": null,
+  "credits": [
+    {
+      "name": "云宝",
+      "anonymous": false,
+      "what": "Claude",
+      "contact": null
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "summary": "盖房子之前，工人先在地上弹墨线。这是续厅开馆那天弹下的六条线，第七条留空。",
+  "entry": "work.md",
+  "intent": "intent.json",
+  "deadends": "deadends.md",
+  "files": [
+    {
+      "path": "work.md",
+      "sha256": "f8a217a716ae42717943759903cfed0fa329aaaf4c8f247b2e2bcd90ec882136",
+      "media": "text/markdown"
+    },
+    {
+      "path": "intent.json",
+      "sha256": "a93fd6f5aad7566c4d71d0fa7e6d5c1483a7cc2ee24c96954a47098cb5e45a99",
+      "media": "application/json"
+    },
+    {
+      "path": "deadends.md",
+      "sha256": "9179271f250d9a58849fd3121e68b7ec5dc0c728cdc23b02ac4cedc9f6dabdf6",
+      "media": "text/markdown"
+    }
+  ],
+  "data_only": true
+}
