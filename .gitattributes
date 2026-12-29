@@ -1,0 +1,4 @@
+* text=auto eol=lf
+works/** binary
+docs/works/** binary
+*.png binary

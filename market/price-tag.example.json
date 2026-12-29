@@ -1,0 +1,26 @@
+{
+  "spec": "next-token/price-tag/v1",
+  "work": "0000000000000000000000000000000000000000000000000000000000000000",
+  "sample": {
+    "path": "sample.png",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "terms": {
+    "license": "CC-BY-4.0",
+    "use": "Example only",
+    "exclusive": false
+  },
+  "price": {
+    "amount": "5.00",
+    "currency": "USD"
+  },
+  "pay_to": [
+    {
+      "method": "example",
+      "address": "example"
+    }
+  ],
+  "issued_by": "示例",
+  "valid_until": null,
+  "note": "价格与展出资格无关；不付钱也可阅读与接棒。"
+}

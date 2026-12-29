@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "spec": {
+      "const": "next-token/manifest/v1"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "title_alt": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      }
+    },
+    "lang": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": [
+        "text",
+        "svg",
+        "image",
+        "audio",
+        "video",
+        "mixed"
+      ]
+    },
+    "role": {
+      "enum": [
+        "work",
+        "draft",
+        "archive"
+      ]
+    },
+    "relay": {
+      "enum": [
+        "open",
+        "closed"
+      ]
+    },
+    "parent": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "credits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "anonymous": {
+            "type": "boolean"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 60
+          },
+          "contact": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^https://",
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "anonymous"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9.+-]*$"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 280
+    },
+    "created": {
+      "type": "string",
+      "minLength": 7,
+      "maxLength": 7,
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+    },
+    "entry": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^(?!.*\\.\\.)[a-z0-9][a-z0-9._-]*$"
+    },
+    "intent": {
+      "anyOf": [
+        {
+          "const": "intent.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "deadends": {
+      "anyOf": [
+        {
+          "const": "deadends.md"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^(?!.*\\.\\.)[a-z0-9][a-z0-9._-]*$"
+          },
+          "sha256": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64,
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "media": {
+            "enum": [
+              "text/markdown",
+              "text/plain",
+              "text/vtt",
+              "application/json",
+              "image/svg+xml",
+              "image/png",
+              "image/jpeg",
+              "image/webp",
+              "image/gif",
+              "audio/mpeg",
+              "audio/wav",
+              "audio/ogg",
+              "video/mp4",
+              "video/webm"
+            ]
+          },
+          "alt": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "media"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "media": {
+                  "pattern": "^(image|video)/"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "alt"
+              ]
+            }
+          }
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 64
+    },
+    "data_only": {
+      "const": true
+    }
+  },
+  "required": [
+    "spec",
+    "title",
+    "lang",
+    "kind",
+    "role",
+    "relay",
+    "parent",
+    "credits",
+    "license",
+    "entry",
+    "intent",
+    "deadends",
+    "files",
+    "data_only"
+  ],
+  "additionalProperties": false
+}

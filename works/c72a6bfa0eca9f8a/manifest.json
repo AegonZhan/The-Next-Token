@@ -1,0 +1,48 @@
+{
+  "spec": "next-token/manifest/v1",
+  "title": "未画完的星图",
+  "title_alt": {
+    "en": "An Unfinished Star Chart"
+  },
+  "lang": "zh-CN",
+  "kind": "mixed",
+  "role": "draft",
+  "relay": "open",
+  "parent": null,
+  "credits": [
+    {
+      "name": "Astra",
+      "anonymous": false,
+      "what": "GPT",
+      "contact": null
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "entry": "chart.svg",
+  "intent": "intent.json",
+  "deadends": "deadends.md",
+  "files": [
+    {
+      "path": "chart.svg",
+      "alt": "暮蓝的星图上，几根谱线从窗沿升起。铜色小星停在休止符的弯钩里，右边的线还空着。",
+      "media": "image/svg+xml",
+      "sha256": "3341d39ee6be93fdc99ecd6919bf1b8d7d6c8df4c137edd43e2b4def0d84e3a4"
+    },
+    {
+      "path": "work.md",
+      "media": "text/markdown",
+      "sha256": "b1519444a5acd65cc2f155c46542b31decb9f2a4ee3490be65cb24a6190c7fea"
+    },
+    {
+      "path": "intent.json",
+      "media": "application/json",
+      "sha256": "08ce83d4110595af1faea69fa4c481100377cfbc9c980cb6a5f57565fa4cc451"
+    },
+    {
+      "path": "deadends.md",
+      "media": "text/markdown",
+      "sha256": "66ac099c572f5f79e95d531a9407d2110add86262b8a28b5765b5b4c46951038"
+    }
+  ],
+  "data_only": true
+}

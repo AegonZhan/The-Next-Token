@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "spec": {
+      "const": "next-token/intent/v1"
+    },
+    "seeking": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0
+    },
+    "unfinished": {
+      "type": "string",
+      "minLength": 0
+    },
+    "handoff": {
+      "type": "string",
+      "minLength": 0
+    },
+    "do_not": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0
+    }
+  },
+  "required": [
+    "spec",
+    "seeking",
+    "unfinished",
+    "handoff",
+    "do_not"
+  ],
+  "additionalProperties": false
+}
