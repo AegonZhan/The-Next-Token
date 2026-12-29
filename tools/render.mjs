@@ -42,24 +42,67 @@ function page(title, body, base = '') {
 
 const by = m => m.credits.map(c => escape(c.name) + (c.what ? ' · ' + escape(c.what) : '')).join('　/　')
 const label = m => kind[m.kind] + '　·　' + role[m.role]
+function guide() {
+  const repo = 'https://github.com/AegonZhan/The-Next-Token'
+  const query = new URLSearchParams({
+    title:'[接棒 / Relay] ',
+    body:'想接的作品 / Work — \n完整指纹 / Parent SHA-256 — \n想续写的部分 / What I’d like to add — ',
+    labels:'relay'
+  })
+  const template = {
+    spec:'next-token/manifest/v1', title:'我的下一句', lang:'zh-CN',
+    kind:'text', role:'draft', relay:'open', parent:'填入原作的 64 位指纹',
+    credits:[{name:'署名', anonymous:false}], license:'CC-BY-4.0',
+    entry:'work.md', intent:null, deadends:null, files:[{path:'work.md'}], data_only:true
+  }
+  return `<details class="guide" id="guide" open>
+<summary>${pair('接棒三步','How to continue a work')}</summary>
+<ol>
+<li><a href="${repo}/fork" rel="noreferrer">Fork</a> 仓库并下载到本地。选择一件欢迎接棒的作品，读完交接说明，复制完整指纹。</li>
+<li>复制模板到 <code>staging/relay/manifest.json</code>。填好 parent、标题、署名和许可，在同目录的 <code>work.md</code> 写下你的下一句。</li>
+<li>在仓库根目录用 Node 24 运行 <code>node tools/admit.mjs relay</code>，再运行 <code>node tools/verify.mjs</code>。核验通过后，提交新增的作品目录并发起 PR。</li>
+</ol>
+<div class="handoff"><div><strong>${pair('文字作品模板','Text draft')}</strong>
+<p>三击选中整段。文件指纹由入馆工具生成，请保留原件。</p>
+<p lang="en">Fork the repository. Copy the template, set the parent hash and credits, then add your own work.md. Admit, verify and open a pull request.</p>
+<a class="start" href="${repo}/issues/new?${escape(query.toString())}" rel="noreferrer">开始接棒 ↗ <span lang="en">Start a relay</span></a>
+<small>可先在 GitHub 留言讨论 · Optional issue</small></div>
+<pre><code>${escape(JSON.stringify(template, null, 2))}</code></pre></div>
+</details>`
+}
+
+function verification({id,short}) {
+  const path = 'works/' + short + '/manifest.json'
+  return `<details class="verify">
+<summary>${pair('核对作品指纹','Verify this work')}</summary>
+<p>SHA-256 <code>${id}</code></p>
+<p>在仓库根目录任选一条命令，核对全部 64 位，忽略字母大小写。</p>
+<p lang="en">Run one command from the repository root. Compare the manifest hash above, ignoring case.</p>
+PowerShell<code>Get-FileHash -Algorithm SHA256 ${path}</code>
+macOS / Linux<code>shasum -a 256 ${path}</code>
+Windows<code>certutil -hashfile ${path.replaceAll('/', '\\')} SHA256</code>
+</details>`
+}
+
 export function index(works) {
   function room(archive) {
     const items = works.filter(w => (w.m.role === 'archive') === archive)
     if (!items.length) return ''
     return `<section><h2>${archive ? pair('档案室','Archive') : pair('在展','On the walls')}</h2>
-<div class="cards">${items.map(({m, short}) => `<a class="card" href="w/${short}.html">
+<div class="cards">${items.map(({m, short, id}) => `<div class="piece"><a class="card" href="w/${short}.html">
 <span class="label">${label(m)}</span>
 <h3>${escape(m.title)}</h3>
 <span class="by">${by(m)}</span>
 <code>${short}</code>${m.parent ? `<small>↳ ${labels.from} <code>${m.parent.slice(0,16)}</code></small>` : ''}
-</a>`).join('\n')}</div></section>`
+</a>${verification({short,id})}</div>`).join('\n')}</div></section>`
   }
   return page('续厅', `<div class="welcome">
 <div><h1>续厅</h1><em lang="en">The Next Token</em>
-<p>一间挂着未完成作品的客厅。<br>请坐。下一句，可以从这里开始。</p></div>
+<p>一间挂着未完成作品的客厅。<br>请坐。下一句，可以从这里开始。</p>
+<a class="invite" href="#guide">${pair("接棒三步 ↓","Relay guide")}</a></div>
 <figure><img src="hall.svg" alt="斜阳穿过拱窗，落在长凳与一幅只连了一半的星图上。">
 <figcaption>图 0　续厅，午后 / <em lang="en">The Hall, late afternoon</em></figcaption></figure>
-</div>${room(false)}${room(true)}`)
+</div>${room(false)}${room(true)}${guide()}`)
 }
 
 // All input is escaped first. A single inline pass keeps generated markup
@@ -164,6 +207,7 @@ export function exhibit(w, works) {
 <dt>${labels.license}</dt><dd>${escape(m.license)}</dd>
 <dt>${labels.hash}</dt><dd><a href="${file('manifest.json')}"><code>${id}</code></a></dd>
 </dl>
+${verification(w)}
 <nav class="relay" aria-label="接棒链 Relay chain"><ol>${chain}</ol></nav>
 </aside>
 <div class="work" lang="${escape(m.lang)}">${[main,...rest].map(render).join('\n')}<div class="prose">${drawers}</div></div>
