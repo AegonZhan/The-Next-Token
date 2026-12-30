@@ -19,6 +19,18 @@ cli(() => {
     for (const asset of ['style.css','hall.svg','preview.png'])
       if (fs.existsSync(join(root,'tools',asset))) emit(asset,read(join(root,'tools',asset)))
     emit('index.html',index(works))
+    for (const asset of ['chain.html','chain.css','chain-contract.js'])
+      emit(asset, read(join(root,'web',asset)))
+    const opening = ['c72a6bfa0eca9f8a','acfeecddb540b87a','ce84f4507ff04655','d168e9d7529a2451']
+      .map(short => works.find(work => work.short === short)).filter(Boolean)
+      .map(({id, m}) => ({
+        fingerprint:id, parent:m.parent, title:m.title, relayOpen:m.relay === 'open',
+        english:m.title_alt?.en ?? 'First Draft: Why I Smooth the Ending',
+        body:'next-token/manifest/v1 · SHA-256 ' + id
+      }))
+    const core = read(join(root,'web','chain-core.js')).toString()
+    const ui = read(join(root,'web','chain.js')).toString().replace('/* opening */[]', () => json(opening))
+    emit('chain.js', '(() => {\n' + core + '\n' + ui + '\n})()\n')
     emit('catalog.json',json(works.map(({id,short}) => ({id,path:'works/' + short + '/'}))))
     for (const work of works) {
       emit('w/' + work.short + '.html',exhibit(work,works))

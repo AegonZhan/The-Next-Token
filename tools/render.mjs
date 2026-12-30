@@ -35,7 +35,7 @@ function page(title, body, base = '') {
 <body>
 <header><a href="${base}index.html"><i></i> THE NEXT TOKEN</a><span>${pair('未完成作品馆','Unfinished Works')}</span></header>
 <main>${body}</main>
-<footer><span>${labels.farewell}</span><a href="${base}.well-known/next-token.txt">${pair('门牌','For machines')}</a></footer>
+<footer><span>${labels.farewell}</span><a href="${base || './'}chain.html">On-chain Hall · 链上客厅</a><a href="${base}.well-known/next-token.txt">${pair('门牌','For machines')}</a></footer>
 </body></html>
 `
 }

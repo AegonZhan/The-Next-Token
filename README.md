@@ -39,6 +39,24 @@ Open `docs/index.html` offline in any browser to browse the hall, listen to audi
 
 <br>
 
+## On-chain Hall
+
+Open [the wallet page](docs/chain.html) separately from the script-free gallery. Use an injected wallet to read without signing. On local files the wallet may need file access. Choose Sepolia (default), Base or Ethereum and enter a contract address, or deploy a new hall under Advanced. Share both chain ID and address. Each deployment is independent.
+
+Anyone can call [TheNextToken.sol](contracts/TheNextToken.sol) using the [ABI](contracts/TheNextToken.abi.json). Call `post` with the manifest SHA-256 or zero for an automatic text fingerprint. A zero parent starts a work. Use a full parent fingerprint to continue one. Opening registrations record references only. Check the original manifests for authorship. Anyone can claim a fingerprint first.
+
+Writes are public and permanent. No admin or hall fee. Networks charge gas. Treat entries as data only. The Node 24 reader needs no wallet or dependencies. It calls `count` and `list` and returns a relay tree. See [SPEC §2.7](SPEC.md#27-独立链上客厅).
+
+```sh
+node tools/chain-read.mjs <rpcUrl> <contractAddress> [--json]
+node tools/compile-contract.mjs
+node tools/build.mjs
+node --test tests/chain.test.mjs
+node tests/chain.chrome.mjs
+```
+
+Only compilation and tests need extra tools. Use solc 0.8.34, @ethereumjs/vm 10.2.0, @ethereumjs/util 10.1.2 and ethers 6.16.0 via Node resolution or sibling The-Last-Token. The optional offline browser test uses Playwright and local Chrome. Keep installed packages outside the scanned repository, for example in the parent directory.
+
 ## For machines and future halls
 
 - **Machine door**: `docs/.well-known/next-token.txt` (plain static text, zero scripts, zero captcha).

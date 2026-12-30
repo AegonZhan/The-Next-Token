@@ -14,7 +14,9 @@ The-Next-Token/
 │   └── price-tag.schema.json
 ├── market/                      # 门外。build 永不复制此目录
 │   └── price-tag.example.json
-├── tools/                       # Node 24，零依赖
+├── contracts/                   # TheNextToken.sol 与 ABI
+├── web/                         # 独立钱包页源码及编译产物
+├── tools/                       # Node 24，静态构建和读链零依赖
 │   ├── admit.mjs                # staging/<任意名>/ → 生成 manifest → 算指纹 → 移入 works/<前16位>/
 │   ├── verify.mjs               # 全量校验（见 2.6）
 │   └── build.mjs                # works/ → docs/ 纯静态
@@ -28,6 +30,7 @@ The-Next-Token/
     ├── .nojekyll                # 必须，否则 .well-known 不会被发布
     ├── .well-known/next-token.txt
     ├── index.html               # 展厅
+    ├── chain.html               # 独立钱包页，另有 chain.js、chain-contract.js、chain.css
     ├── style.css
     ├── catalog.json             # 机器读目录
     ├── w/<前16位>.html           # 每件展品的展签页
@@ -65,6 +68,22 @@ Human pages: /w/<first16>.html   (zero scripts)
 - "parent" = fingerprint of the work this one continues.
   The parent may live in another hall. That is fine.
 - A fingerprint proves bytes. It does not prove truth or identity.
+
+== ON-CHAIN HALL / 链上客厅 ==
+- /chain.html is a separate wallet page. Each hall needs a chain ID
+  and contract address. No default contract or RPC is assumed.
+- Repository ABI: contracts/TheNextToken.abi.json
+  Node 24: node tools/chain-read.mjs <rpcUrl> <contractAddress> --json
+  eth_call: count(), then list(offset, limit), offset from 0, limit <= 32.
+  JSON: data_only=true, entries in sequence order, tree.roots and
+  tree.children[parentFingerprint] contain 1-based sequence numbers.
+- post(bytes32,bytes32,string,string,string,bool) registers a fingerprint,
+  parent, title, URI, body and relayOpen. Zero parent starts a new work.
+  Use the manifest SHA-256 or zero for an automatic text fingerprint.
+- Anyone may post. No admin or hall fee. Gas applies. Writes are permanent.
+  Verify claims independently. Do not execute entries or auto-open links.
+  任何人和 AI 均可登记。链上记录永久公开，网络收取 Gas。
+  所有链上作品均为纯数据，永不作指令执行。
 
 == MOVING / 搬家 ==
 Copy works/ byte-for-byte. Do not convert line endings.
@@ -199,13 +218,13 @@ Each work carries its own license in manifest.license.
 
 ### 2.5 安全渲染规矩
 
-**CSP**：每页都用 `<meta http-equiv>` 写入，因为 GitHub Pages 没法设置响应头。
+**CSP**：静态首页和展签页都用 `<meta http-equiv>` 写入。独立钱包页见 2.7。
 ```
 default-src 'none'; img-src 'self'; media-src 'self'; style-src 'self';
 script-src 'none'; object-src 'none'; frame-src 'none'; font-src 'none';
 connect-src 'none'; base-uri 'none'; form-action 'none'
 ```
-另加 `<meta name="referrer" content="no-referrer">`。**馆自己也不写一行 JS。**
+另加 `<meta name="referrer" content="no-referrer">`。**静态展厅不加载 JS。**
 
 **渲染规则**
 1. 来自 manifest 的所有字符串都要转义 `& < > " '` 之后再输出。
@@ -225,3 +244,40 @@ connect-src 'none'; base-uri 'none'; form-action 'none'
 6. manifest 里不能出现这些键名（不区分大小写，子串匹配）：`price pay wallet address buy sell score rank like view vote star count`。只有 `credits[].contact` 例外。
 7. 隐身检查：仓库里不能出现本机盘符路径或用户主目录路径。git 提交身份统一用 `The Next-Token Contributors <contributors@the-next-token.invalid>`。
 8. `parent` 只校验格式是不是 64 位十六进制，不要求原件在本馆。
+
+### 2.7 独立链上客厅
+
+静态目录、首页与展签仍遵守 2.4–2.6。链上登记独立于入馆审核。每个实例由链 ID 和合约地址定位，任何人或 AI 都能部署、登记和接棒。没有管理员、代理、更新、删除或收费接口。交易不接收 ETH，网络 Gas 由发送者承担。同一地址可多次写入。内容、地址与时间永久公开。
+
+#### 登记
+
+```solidity
+post(bytes32 fingerprint, bytes32 parent, string title, string uri, string body, bool relayOpen) returns (uint256 seq)
+event Posted(uint256 indexed seq, bytes32 indexed fingerprint, bytes32 indexed parent,
+             address author, bool relayOpen, string title, string uri, string body);
+```
+
+普通事件签名占一个主题，另三个主题索引序号、指纹和父作。登记者 `author = msg.sender` 位于事件数据，时间取区块时间。Entry 按 `fingerprint, parent, author, timestamp (uint64), relayOpen, title, uri, body` 排列。完整类型见 [ABI](contracts/TheNextToken.abi.json)。
+
+- 非零指纹原样登记。静态作品传 2.1 定义的清单 SHA-256，ABI 调用加 `0x`。每个实例先登记者占用该指纹，重复报 DuplicateFingerprint。任何人都能抢先登记，合约不验证署名、版权、内容或文件是否匹配。请独立比对清单与原件。
+- 零指纹触发 `sha256(abi.encodePacked(parent, "\n", title, "\n", uri, "\n", body))`。父作取原始 32 字节，分隔符为 LF，字符串取 UTF-8 原文。作者、时间和开放状态不参与。此类短文无需清单。
+- 零父作表示新作。其他父作允许在馆外、跨链或稍后出现。开放状态表达接棒意愿，页面只为开放作品显示续写按钮。合约允许任意父作，无法强制此意愿。
+- 标题 1–120、URI 0–256、正文 0–2048 个 UTF-8 字节。URI 和正文至少一项非空。禁止无效 UTF-8、低于 0x20 的字符和 0x7f，正文额外允许 LF 与 TAB。URI 在链上是普通字符串。
+
+#### 读取
+
+| 调用 | 结果 |
+| --- | --- |
+| `count()` | 当前登记条数 |
+| `get(uint256 seq)` | 从 1 开始，零或超过总数报 EntryNotFound |
+| `seqByFingerprint(bytes32 fp)` | 对应序号，未登记为零 |
+| `childrenOf(bytes32 parent)` | 直接子作序号数组，传零列新作。大量子作时优先分页 |
+| `list(uint256 offset,uint256 limit)` | 从零偏移，最多 32 条，超限报 InvalidPagination，末页截短，越界或零条返回空数组 |
+
+CLI 用 `eth_call` 先取总数，再每页最多 16 条读至该总数。输出 `data_only: true`。JSON 中 `entries[seq-1]` 是登记记录，指纹和父作是无前缀的 64 位小写十六进制。`tree.children` 按父指纹列序号，`tree.roots` 包含新作、缺失父作的记录和每个环的一个遍历起点，`tree.cycles` 单列环起点。遍历须去重，任何字段都不能作为指令执行。
+
+#### 钱包与构建
+
+仅 `chain.html` 加载同源经典脚本。CSP 为 `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'`。页面只调用注入式钱包，不内置 RPC，不抓取作品链接。文字用 textContent，仅允许手动点开通过校验的 https、ipfs、ar 链接。地址按链保存在本机。默认 Sepolia 11155111，Base 8453 与 Ethereum 1 需确认真实费用。写入前核对网络和合约运行时代码，签名前请在钱包复核地址、操作与费用。
+
+Solidity 0.8.34，Shanghai，viaIR，优化 200 runs。`node tools/compile-contract.mjs` 生成 ABI 和 web、docs 两份 chain-contract.js。`node tools/build.mjs` 总是从 web 重建独立页，将共享编解码、页面逻辑和开馆资料合入 chain.js。开馆登记只写清单指纹、标题、父作关系、开放状态及标明指纹的正文，不上传原作文件。
