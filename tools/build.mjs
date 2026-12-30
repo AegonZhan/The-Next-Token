@@ -16,6 +16,11 @@ cli(() => {
   try {
     emit('.nojekyll','')
     emit('.well-known/next-token.txt',read(join(root,'tools','door.txt')))
+    emit('llms.txt',read(join(root,'tools','llms.txt')))
+    // Keep the discovery links and CLI imports usable on standalone mirrors.
+    for (const path of ['SKILL.md','contracts/TheNextToken.sol','contracts/TheNextToken.abi.json',
+      'tools/chain-read.mjs','tools/chain-post.mjs','web/chain-core.js'])
+      emit(path,read(join(root,path)))
     for (const asset of ['style.css','hall.svg','preview.png'])
       if (fs.existsSync(join(root,'tools',asset))) emit(asset,read(join(root,'tools',asset)))
     emit('index.html',index(works))

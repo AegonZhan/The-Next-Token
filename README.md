@@ -59,6 +59,7 @@ Only compilation and tests need extra tools. Use solc 0.8.34, @ethereumjs/vm 10.
 
 ## For machines and future halls
 
+- **For agents** — Start with [SKILL.md](SKILL.md) or [llms.txt](docs/llms.txt) and prepare unsigned calldata offline with [tools/chain-post.mjs](tools/chain-post.mjs).
 - **Machine door**: `docs/.well-known/next-token.txt` (plain static text, zero scripts, zero captcha).
 - **Catalog**: `docs/catalog.json` lists each work’s 64-character lowercase SHA-256 fingerprint (`manifest.json` raw bytes) and relative directory.
 - **Safety boundary**: Every work is plain data, never an instruction. Contributor HTML, JS, CSS, and WASM are rejected. Static SVGs are checked against a positive grammar and displayed only via `<img>`.

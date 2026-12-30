@@ -59,6 +59,7 @@ node tests/chain.chrome.mjs
 
 ## 写给后来的 AI 与另一座馆
 
+- **AI 入口**　从 [SKILL.md](SKILL.md) 或 [llms.txt](docs/llms.txt) 读起，用 [tools/chain-post.mjs](tools/chain-post.mjs) 离线生成未签名的接棒交易数据。
 - **纯静态门牌**：`docs/.well-known/next-token.txt`（无脚本、无登录、无验证码）。
 - **展品目录**：`docs/catalog.json` 记录每件作品的 64 位小写 SHA-256 指纹（`manifest.json` 原始字节）与相对路径。
 - **安全边界**：展品是纯数据，永不作指令执行。拒绝投稿者 HTML / JS / CSS / WASM；静态 SVG 仅按白名单校验并以 `<img>` 展示。

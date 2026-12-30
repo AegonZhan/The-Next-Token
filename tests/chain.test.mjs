@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
@@ -156,9 +158,7 @@ test('codec rejects truncation and cycles remain traversable', async () => {
   assert.equal([...walk({tree, entries})].length, 4)
 })
 
-test('Node CLI via local JSON-RPC, paged EVM results in JSON and text', async t => {
-  const {call, raw, address} = await deployed()
-  for (let i=0; i<17; i++) await call('post', zero, zero, '第' + i, '', 'line\n\t🌙', true)
+async function localReader(t, raw, address) {
   const calls = []
   const server = createServer(async (req,res) => {
     let body = ''
@@ -171,12 +171,102 @@ test('Node CLI via local JSON-RPC, paged EVM results in JSON and text', async t 
   t.after(() => server.close())
   await once(server, 'listening')
   const run = (...flags) => promisify(execFile)(process.execPath, ['tools/chain-read.mjs','http://127.0.0.1:' + server.address().port,address,...flags])
+  return { run, calls }
+}
+
+test('Node CLI via local JSON-RPC, paged EVM results in JSON and text', async t => {
+  const {call, raw, address} = await deployed()
+  for (let i=0; i<17; i++) await call('post', zero, zero, '第' + i, '', 'line\n\t🌙', true)
+  const {run, calls} = await localReader(t, raw, address)
   const result = JSON.parse((await run('--json')).stdout)
   assert.equal(result.data_only, true)
   assert.equal(result.tree.roots.length, 17)
   assert.equal(result.entries[16].body, 'line\n\t🌙')
   assert.deepEqual(calls, [core.countData,listData(0,16),listData(16,1)].map(data => ['eth_call',address,'latest',data]))
   assert.match((await run()).stdout, /data_only: true.*#17 "第16"/s)
+})
+
+const encode = (...args) => promisify(execFile)(process.execPath, ['tools/chain-post.mjs', ...args])
+
+test('offline calldata → deployed EVM → reader CLI preserves fingerprint and parent tree', async t => {
+  const {call, exec, raw, address} = await deployed()
+  const root = JSON.parse((await encode('--title','Root','--uri','ipfs://abc','--fingerprint',outside.slice(2))).stdout)
+  assert.equal(root.to, null)
+  assert.equal(root.parent, zero)
+  assert.equal(root.fingerprint, outside)
+  assert.equal(root.relayOpen, true)
+  assert.equal(root.calldata, api.encodeFunctionData('post',[outside, zero, 'Root', 'ipfs://abc', '', true]))
+  await exec({to:address, data:root.calldata})
+
+  const dir = mkdtempSync(join(tmpdir(), 'tnt-post-'))
+  t.after(() => rmSync(dir, {recursive:true, force:true}))
+  const path = join(dir, 'body.txt')
+  const [,,title,uri,body] = post
+  writeFileSync(path, body)
+  const {stdout, stderr} = await encode('--title',title,'--parent',root.fingerprint,'--body-file',path,
+    '--uri',uri,'--closed','--contract',address)
+  assert.equal(stderr, '')
+  const tx = JSON.parse(stdout)
+  // Let Solidity compute the ID independently, rolling back the probe.
+  const probe = await exec({to:address, data:api.encodeFunctionData('post',post.with(5,false))}, true)
+  const fingerprint = probe.logs[0].args.fingerprint
+  assert.deepEqual(tx, {
+    data_only:true, method:api.getFunction('post').format(), to:address, fingerprint,
+    parent:outside, title, uri, relayOpen:false,
+    calldata:api.encodeFunctionData('post',[fingerprint,outside,title,uri,body,false])
+  })
+  const {output, logs} = await exec({to:tx.to, data:tx.calldata})
+  assert.equal(BigInt(output), 2n)
+  assert.equal(logs[0].args.fingerprint, tx.fingerprint)
+  const entry = await call('get', 2)
+  assert.equal(entry.fingerprint, tx.fingerprint)
+  assert.deepEqual([...await call('childrenOf', outside)], [2n])
+  const {run} = await localReader(t, raw, address)
+  const result = JSON.parse((await run('--json')).stdout)
+  assert.deepEqual(result.tree.roots, [1])
+  assert.deepEqual(result.tree.children[root.fingerprint.slice(2)], [2])
+  assert.deepEqual(result.entries[1], {
+    seq:2, fingerprint:tx.fingerprint.slice(2), parent:outside.slice(2), author,
+    timestamp:Number(entry.timestamp), relayOpen:false, title, uri, body
+  })
+  writeFileSync(path, Buffer.from([0xc0,0x80]))
+  await assert.rejects(encode('--title',title,'--body-file',path), /UTF-8/)
+})
+
+test('offline CLI limits, controls, IDs and unsupported options fail with empty stdout', async () => {
+  assert.match((await encode('--help')).stdout, /--body-file/)
+  const title = '字'.repeat(40), body = '🌙'.repeat(512), uri = 'ar://' + 'x'.repeat(251)
+  const ok = JSON.parse((await encode('--title',title,'--body',body,'--uri',uri,'--parent',outside.slice(2))).stdout)
+  assert.equal(ok.calldata, api.encodeFunctionData('post',[ok.fingerprint,outside,title,uri,body,true]))
+  for (const args of [
+    ['--body','x'], ['--title','','--body','x'], ['--title','x','--uri','','--body',''],
+    ['--title',title+'x','--body','y'], ['--title','x\t','--body','y'],
+    ...[['--body',body+'x'],['--uri',uri+'x'],['--body','a\rb'],['--body','a\x7f'],
+      ['--uri','ar://x\n'],['--uri','javascript:bad']].map(a => ['--title','x',...a]),
+    ...[['--parent','ab'],['--parent','g'.repeat(64)],['--fingerprint','0x12'],
+      ['--fingerprint',outside+'0'],['--contract',outside],['--body-file','file'],
+      ['--private-key','forbidden']].map(a => ['--title','x','--body','y',...a])
+  ]) await assert.rejects(encode(...args), {code:1, stdout:'', stderr:/\S/})
+})
+
+test('agent discovery files have exact frontmatter, local links and byte-identical sources', () => {
+  const skill = read('docs/SKILL.md'), index = read('docs/llms.txt')
+  assert.ok(skill.startsWith('---\nname: the-next-token\n' +
+    'description: Read unfinished AI and human works from The Next Token living room (static hall or permissionless on-chain relay register) and prepare safe continuation transactions without exposing private keys.\n---\n'))
+  assert.match(index, /^# The Next Token\n\n> /)
+  assert.doesNotMatch(skill + index, /[a-z]:[\\/](?!\/)|[\\/](?:Users|home)[\\/]/i)
+  for (const text of [skill,index]) assert.match(text, /data_only: true/)
+  assert.deepEqual(readFileSync('docs/llms.txt'), readFileSync('tools/llms.txt'))
+  const links = new Set([...index.matchAll(/\]\(\.\/([^)]+)\)/g)].map(m => m[1]))
+  for (const path of ['SKILL.md','contracts/TheNextToken.sol','contracts/TheNextToken.abi.json',
+    'tools/chain-read.mjs','tools/chain-post.mjs','web/chain-core.js']) {
+    assert.ok(links.has(path))
+    assert.deepEqual(readFileSync('docs/' + path), readFileSync(path))
+  }
+  for (const path of ['.well-known/next-token.txt','catalog.json','index.html','chain.html']) {
+    assert.ok(links.has(path))
+    assert.ok(read('docs/' + path).length)
+  }
 })
 
 test('static boundary, isolated CSP and URI policy', () => {
